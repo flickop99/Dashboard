@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finance Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <h1><i class="fas fa-chart-line"></i> Finance Dashboard</h1>
+                    <span id="role-badge" class="role-badge hidden">Admin Mode</span>
+                </div>
+                <div class="header-actions">
+                    <button class="icon-btn" id="notifications">
+                        <i class="fas fa-bell"></i>
+                    </button>
+                    <div class="role-selector">
+                        <select id="role-select">
+                            <option value="viewer">Viewer</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    <button class="icon-btn" id="theme-toggle">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <div class="avatar">JD</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="container">
+            <!-- Dashboard Overview -->
+            <section class="dashboard-overview" id="dashboard-overview">
+                <div class="stats-grid">
+                    <div class="stat-card balance-card">
+                        <div class="stat-icon"><i class="fas fa-wallet"></i></div>
+                        <div class="stat-info">
+                            <p>Total Balance</p>
+                            <div class="stat-value" data-stat="balance">$12,456</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon green"><i class="fas fa-arrow-up"></i></div>
+                        <div class="stat-info">
+                            <p>Income</p>
+                            <div class="stat-value green" data-stat="income">+$2,800</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon red"><i class="fas fa-arrow-down"></i></div>
+                        <div class="stat-info">
+                            <p>Expenses</p>
+                            <div class="stat-value red" data-stat="expenses">-$1,344</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-exchange-alt"></i></div>
+                        <div class="stat-info">
+                            <p>Transactions</p>
+                            <div class="stat-value" data-stat="count">24</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <!-- Balance Trend - TIME BASED -->
+                    <div class="chart-card balance-trend-card">
+                        <div class="chart-header">
+                            <h3><i class="fas fa-chart-line"></i> Balance Over Time</h3>
+                            <div class="chart-controls">
+                                <button class="period-btn active" data-period="month">This Month</button>
+                                <button class="period-btn" data-period="quarter">This Quarter</button>
+                                <button class="period-btn" data-period="year">This Year</button>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="balanceChart"></canvas>
+                        </div>
+                        <div class="chart-footer">
+                            <div class="trend-indicator positive">
+                                <i class="fas fa-trending-up"></i>
+                                <span>+18.2% vs last period</span>
+                            </div>
+                            <div class="current-value">
+                                Current Balance: <strong id="current-balance">$12,456</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Spending Breakdown - CATEGORY BASED -->
+                    <div class="chart-card spending-breakdown-card">
+                        <div class="chart-header">
+                            <h3><i class="fas fa-chart-pie"></i> Spending by Category</h3>
+                            <select id="spending-type-filter" class="chart-filter">
+                                <option value="expense">Expenses</option>
+                                <option value="all">All Transactions</option>
+                            </select>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="spendingChart"></canvas>
+                        </div>
+                        <div class="chart-footer">
+                            <div class="total-spent">
+                                Total Spent: <strong id="total-spent">$1,344</strong>
+                            </div>
+                            <div class="top-category">
+                                Top Category: <span id="top-category">Groceries</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="content-grid">
+                <!-- Transactions -->
+                <section class="transactions-section">
+                    <div class="section-header">
+                        <div>
+                            <h2>Recent Transactions</h2>
+                            <p id="transactions-count">24 total transactions</p>
+                        </div>
+                        <div class="section-controls">
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="search-input" placeholder="Search transactions...">
+                            </div>
+                            <select id="type-filter">
+                                <option value="all">All Types</option>
+                                <option value="income">Income</option>
+                                <option value="expense">Expense</option>
+                            </select>
+                            <select id="category-filter">
+                                <option value="all">All Categories</option>
+                                <option value="Salary">Salary</option>
+                                <option value="Groceries">Groceries</option>
+                                <option value="Transport">Transport</option>
+                                <option value="Coffee">Coffee</option>
+                                <option value="Entertainment">Entertainment</option>
+                            </select>
+                            <button class="btn-primary admin-only" id="add-transaction-btn">
+                                <i class="fas fa-plus"></i> Add Transaction
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="transactions-list" class="transactions-list"></div>
+                    <div id="no-transactions" class="empty-state hidden">
+                        <div class="empty-icon"><i class="fas fa-receipt"></i></div>
+                        <h3>No transactions match your filters</h3>
+                        <p>Try adjusting your search or filter options</p>
+                    </div>
+                </section>
+
+                <!-- Insights -->
+                <aside class="insights-section">
+                    <h2>Quick Insights</h2>
+                    <div class="insights-grid">
+                        <div class="insight-card">
+                            <div class="insight-icon"><i class="fas fa-coins"></i></div>
+                            <div>
+                                <p>Highest Spending</p>
+                                <div class="insight-value">Groceries</div>
+                                <span class="insight-change positive">+12% vs last month</span>
+                            </div>
+                        </div>
+                        <div class="insight-card">
+                            <div class="insight-icon"><i class="fas fa-chart-line"></i></div>
+                            <div>
+                                <p>Monthly Growth</p>
+                                <div class="insight-value green">+18%</div>
+                            </div>
+                        </div>
+                        <div class="insight-card">
+                            <div class="insight-icon"><i class="fas fa-fire"></i></div>
+                            <div>
+                                <p>Top Category</p>
+                                <div class="insight-value">Salary Income</div>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add/Edit Transaction Modal -->
+    <div id="transaction-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Add Transaction</h3>
+                <button class="close-btn" id="close-modal"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="transaction-form">
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="trans-date" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Amount</label>
+                        <input type="number" id="trans-amount" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Type</label>
+                        <select id="trans-type" required>
+                            <option value="income">Income</option>
+                            <option value="expense">Expense</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="trans-category" required>
+                        <option value="Salary">Salary</option>
+                        <option value="Groceries">Groceries</option>
+                        <option value="Transport">Transport</option>
+                        <option value="Coffee">Coffee</option>
+                        <option value="Entertainment">Entertainment</option>
+                        <option value="Freelance">Freelance</option>
+                        <option value="Bills">Bills</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="trans-description" rows="3" required></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" id="cancel-btn">Cancel</button>
+                    <button type="submit" class="btn-primary">Save Transaction</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
